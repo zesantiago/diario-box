@@ -1,0 +1,20 @@
+# Opcional: evita que o projeto gratuito do Supabase seja pausado
+# quando você fica mais de uma semana sem usar o app (férias, lesão...).
+# Precisa dos secrets SUPABASE_URL e SUPABASE_KEY no repositório.
+name: Manter Supabase ativo
+on:
+  schedule:
+    - cron: '17 12 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta simples no banco
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          curl -sf "$SUPABASE_URL/rest/v1/entries?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" > /dev/null
+          echo "ok"

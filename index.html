@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e03131">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Diário do Box</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: o quadro branco do coach — direto, curto, motivador.
+IDEA: um diário de treino que se comporta como app nativo; anilhas coloridas como linguagem visual.
+PICTURE: a própria ferramenta: cartão da semana com as bolinhas dos dias, steppers de carga, gráfico de evolução.
+COLOUR and TYPE: vermelho de anilha dominante, azul de apoio, amarelo de destaque; Barlow Condensed + Barlow.
+LAYOUT: coluna única de celular, app bar no topo, barra inferior com botão central de registrar.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#0e0f12);--card:light-dark(#ffffff,#181a1f);--card2:light-dark(#f6f7f9,#20232a);
+--ink:light-dark(#121418,#f1f3f6);--mut:light-dark(#646b76,#9ba3ae);--line:light-dark(#e3e6eb,#2a2e36);
+--red:#e03131;--red2:#b71c1c;--blue:light-dark(#1c4fd8,#5d8dff);--yel:#f5b700;--grn:#2b9a48;
+--sh:light-dark(0 1px 2px rgba(16,20,28,.06),0 0 0 1px #262a32);--r:18px;
+--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + var(--safe-b))}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:600 16px Barlow,sans-serif;color:inherit;cursor:pointer}
+input,select,textarea{width:100%;font:16px Barlow,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);min-height:48px}
+textarea{min-height:76px;resize:vertical}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:0;border-color:transparent}
+label,.lbl{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+[hidden]{display:none!important}
+
+/* app bar */
+.bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-t)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.bar h1{font-size:30px;font-weight:800;flex:1}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:600}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sync.ok i{background:var(--grn)}.sync.wait i{background:var(--yel)}.sync.err i{background:var(--red)}
+.av{width:40px;height:40px;border-radius:50%;border:0;background:var(--red);color:#fff;font:800 18px "Barlow Condensed",Barlow,sans-serif;display:grid;place-items:center}
+main{max-width:640px;margin:0 auto;padding:4px 14px 0}
+.view{display:none;animation:in .22s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.card>h2{font-size:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card>h2 a,.link{font:600 14px Barlow,sans-serif;color:var(--blue);text-decoration:none;background:none;border:0;padding:0}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
+
+/* hero */
+.hero{background:linear-gradient(150deg,var(--red),var(--red2));color:#fff;border-radius:22px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(255,255,255,.08)}
+.hero .k{font:800 clamp(52px,16vw,68px)/1 "Barlow Condensed",Barlow,sans-serif}
+.hero .s{opacity:.9;font-size:15px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0 14px;position:relative;z-index:1}
+.wk div{text-align:center;font-size:12px;font-weight:600;opacity:.95}
+.wk b{display:grid;place-items:center;margin:4px auto 0;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.45);font:700 15px "Barlow Condensed",Barlow,sans-serif}
+.wk .y b{background:#fff;color:var(--red);border-color:#fff}
+.wk .t b{border-color:#fff;border-style:dashed}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:#fff;color:var(--red2);font:700 18px Barlow,sans-serif;position:relative;z-index:1}
+
+/* insight */
+.ins{border-radius:14px;padding:12px 14px;margin:8px 0;background:var(--card2);border-left:4px solid var(--blue)}
+.ins.warn{border-color:var(--red)}.ins.go{border-color:var(--grn)}.ins.yel{border-color:var(--yel)}
+.ins b{display:block;font-size:16px}.ins p{margin:3px 0 0;font-size:15px;color:var(--mut)}
+
+/* progress */
+.pb{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.pb i{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .5s}
+.pb i.done{background:var(--grn)}
+.goal{padding:12px 0;border-top:1px solid var(--line)}.goal:first-of-type{border-top:0;padding-top:2px}
+.goal .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.goal .t b{font-size:17px}
+.more{border:0;background:var(--card2);width:40px;height:40px;border-radius:12px;flex:none;font-size:20px;line-height:1}
+
+/* list rows */
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
+.li .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;font:800 15px "Barlow Condensed",Barlow,sans-serif;color:#fff;background:var(--red)}
+.li .tx{flex:1}.li .tx>b{display:block}.li .v{font:700 20px "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}
+
+/* register */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin:0 -2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:15px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.add{border-style:dashed;color:var(--blue)}
+.mov{background:var(--card2);border-radius:16px;padding:14px;margin-top:10px}
+.mov .hd{display:flex;gap:8px;align-items:center}
+.mov .hd input{font-weight:700;background:var(--card)}
+.x{border:0;background:var(--card);width:44px;height:44px;border-radius:12px;flex:none;font-size:22px;color:var(--mut)}
+.trio{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.3fr);gap:8px}
+.step{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;height:48px}
+.step button{border:0;background:none;width:38px;flex:none;font-size:22px;color:var(--mut)}
+.step button:active{background:var(--card2)}
+.step input{border:0;background:none;text-align:center;padding:0;min-height:0;font:700 19px "Barlow Condensed",Barlow,sans-serif;border-radius:0}
+.step input:focus{outline:0}
+.qs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.qs button{height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:800 19px "Barlow Condensed",Barlow,sans-serif;position:relative}
+.qs button.on{color:#fff;border-color:transparent}
+.ql{font-size:13px;color:var(--mut);margin-top:6px;min-height:20px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.hint b{color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--card2);padding:4px;border-radius:14px}
+.seg button{min-height:42px;border:0;border-radius:10px;background:none;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font:700 17px "Barlow Condensed",Barlow,sans-serif}
+.scale button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.savebar{position:sticky;bottom:calc(84px + var(--safe-b));z-index:4;padding:10px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
+.pri{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font:700 18px Barlow,sans-serif;box-shadow:0 6px 18px rgba(224,49,49,.35)}
+.pri:disabled{opacity:.6}
+.sec{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px}
+.prev{font-size:14px;background:var(--card2);border-radius:12px;padding:8px 12px;margin-top:8px}
+
+/* stats & charts */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.stat{background:var(--card2);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 clamp(24px,7.4vw,30px)/1.1 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mut)}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut);margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:100px;margin-top:10px}
+.weeks div{background:var(--blue);border-radius:6px 6px 2px 2px;min-height:4px}
+.weeks div.cur{background:var(--red)}
+.wl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+
+/* history */
+.mon{font:700 15px Barlow,sans-serif;color:var(--mut);margin:18px 4px 8px}
+.hc{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px;margin-bottom:8px;width:100%;text-align:left;border:0;display:block}
+.hc .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.hc .d{font:800 20px "Barlow Condensed",Barlow,sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--card2);margin:6px 6px 0 0}
+.tag.pr{background:var(--yel);color:#111}
+.hc .det{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.hc .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font:600 12px Barlow,sans-serif;color:var(--mut);text-decoration:none;border-radius:14px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--red)}
+nav a.fab{color:#fff}
+nav a.fab span{width:58px;height:58px;border-radius:20px;background:var(--red);display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px rgba(224,49,49,.45)}
+nav a.fab svg{width:30px;height:30px}
+
+/* sheet & toast */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px calc(18px + var(--safe-b));max-height:88vh;overflow:auto;transform:translateY(105%);transition:transform .25s ease,visibility .25s;visibility:hidden;max-width:640px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:26px;margin-bottom:6px}
+.sheet .btns{display:grid;gap:8px;margin-top:16px}
+.danger{background:var(--red)!important;color:#fff!important;border:0!important}
+.big{font:800 64px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--red);margin:8px 0}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:.25s;z-index:30;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--mut);padding:28px 10px}
+.empty b{display:block;color:var(--ink);font:800 22px "Barlow Condensed",Barlow,sans-serif;margin-bottom:4px}
+
+/* auth */
+#auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px max(6vw,18px) calc(24px + var(--safe-b));max-width:460px;margin:0 auto}
+#auth .logo{width:76px;height:76px;border-radius:22px;background:var(--red);display:grid;place-items:center;margin-bottom:18px}
+#auth h1{font-size:44px;font-weight:800}
+#auth p{color:var(--mut);margin:6px 0 18px}
+.msg{font-size:14px;margin-top:10px;min-height:20px}
+.msg.err{color:var(--red)}.msg.ok{color:var(--grn)}
+body.authmode{padding-bottom:0}
+body.authmode nav,body.authmode .bar,body.authmode main{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:700px){.trio{gap:12px}}
+</style>
+</head>
+<body>
+
+<section id="auth" hidden>
+  <div class="logo"><svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M6 24h36M12 15v18M18 11v26M30 11v26M36 15v18"/></svg></div>
+  <h1>Diário do Box</h1>
+  <p id="a-sub">Seus treinos, cargas e metas, salvos na sua conta.</p>
+  <form id="af">
+    <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required>
+    <div id="a-pw-w"><label for="a-pw">Senha</label><input id="a-pw" type="password" autocomplete="current-password" minlength="6" required></div>
+    <button class="pri" id="a-go" style="margin-top:18px">Entrar</button>
+    <div class="msg" id="a-msg" role="status"></div>
+  </form>
+  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px">
+    <button class="link" id="a-switch" type="button">Criar conta</button>
+    <button class="link" id="a-forgot" type="button">Esqueci a senha</button>
+  </div>
+</section>
+
+<header class="bar">
+  <h1 id="title">Início</h1>
+  <div class="sync" id="sync"><i></i><span></span></div>
+  <button class="av" id="acct" aria-label="Conta">?</button>
+</header>
+
+<main>
+<section class="view" id="v-inicio"></section>
+
+<section class="view" id="v-registrar">
+  <form id="f" autocomplete="off">
+    <div class="card">
+      <h2><span id="ftitle">Treino de hoje</span><button type="button" class="link" id="cancel" hidden>Cancelar edição</button></h2>
+      <label for="f-date" style="margin-top:0">Data</label><input type="date" id="f-date" required>
+    </div>
+    <div class="card">
+      <h2>Força e movimentos</h2>
+      <div class="lbl" style="margin-top:0">Toque para adicionar</div>
+      <div class="chips" id="quick"></div>
+      <div id="movs"></div>
+    </div>
+    <div class="card">
+      <h2>WOD</h2>
+      <label for="w-name" style="margin-top:0">Nome</label><input id="w-name" list="wodlist" placeholder="Ex: Fran, Cindy, WOD do dia">
+      <div id="w-prev"></div>
+      <div class="lbl">Formato</div><div class="seg" id="w-fmt"><button type="button" data-v="For time" class="on">For time</button><button type="button" data-v="AMRAP">AMRAP</button><button type="button" data-v="EMOM">EMOM</button><button type="button" data-v="Outro">Outro</button></div>
+      <div class="two">
+        <div><label for="w-res">Resultado</label><input id="w-res" placeholder="6:42 ou 5+12"></div>
+        <div><div class="lbl">Versão</div><div class="seg" id="w-rx"><button type="button" data-v="RX">RX</button><button type="button" data-v="Scaled">Scaled</button></div></div>
+      </div>
+      <label for="w-desc">Descrição e adaptações</label><textarea id="w-desc" placeholder="Ex: 21-15-9 thruster 35 kg e pull-up com elástico"></textarea>
+    </div>
+    <div class="card">
+      <h2>Como me senti</h2>
+      <div class="lbl" style="margin-top:0">Energia</div><div class="scale" id="s-energy"></div><div class="ends"><span>sem gás</span><span>voando</span></div>
+      <div class="lbl">Sono da noite anterior</div><div class="scale" id="s-sleep"></div><div class="ends"><span>péssimo</span><span>ótimo</span></div>
+      <div class="lbl">Cansaço e dor muscular</div><div class="scale" id="s-fatigue"></div><div class="ends"><span>zerado</span><span>destruído</span></div>
+      <label for="s-pain">Dor ou desconforto (onde?)</label><input id="s-pain" placeholder="Ex: ombro direito no snatch">
+      <label for="s-notes">Observações</label><textarea id="s-notes" placeholder="O que o coach corrigiu, o que funcionou…"></textarea>
+    </div>
+    <div class="savebar"><button class="pri" id="save">Salvar treino</button></div>
+  </form>
+</section>
+
+<section class="view" id="v-evolucao">
+  <div class="seg" id="e-tab" style="margin-bottom:12px"><button type="button" data-v="cargas" class="on">Cargas</button><button type="button" data-v="wods">WODs</button><button type="button" data-v="corpo">Corpo</button></div>
+  <div id="e-cargas">
+    <div class="card"><div class="chips" id="e-movs"></div><div id="e-stats" class="stats"></div>
+      <h3 style="font-size:18px">Carga máxima por treino</h3>
+      <div class="fig" id="e-fig"><svg id="e-svg" role="img" aria-label="Gráfico de evolução de carga"></svg></div>
+      <div class="legend"><span>Técnica:</span><span><i class="dot" style="background:#c92a2a"></i>1</span><span><i class="dot" style="background:#e8590c"></i>2</span><span><i class="dot" style="background:#e0a800"></i>3</span><span><i class="dot" style="background:#1c4fd8"></i>4</span><span><i class="dot" style="background:#2b9a48"></i>5</span></div>
+    </div>
+    <div class="card"><h2>Recordes</h2><div id="prs"></div><p class="xs mut" style="margin:10px 0 0">1RM estimado = carga × (1 + (reps − 1) / 30), só para séries de até 10 reps.</p></div>
+  </div>
+  <div id="e-wods" hidden><div class="card"><h2>WODs repetidos</h2><div id="wods"></div></div></div>
+  <div id="e-corpo" hidden>
+    <div class="card"><h2>Frequência</h2><div class="xs mut">Treinos por semana, últimas 8 semanas</div><div class="weeks" id="weeks"></div><div class="wl" id="wl"></div></div>
+    <div class="card"><h2>Bem-estar</h2><div class="xs mut">Média dos últimos 10 treinos (1 a 5)</div><div id="feel" class="stats"></div><div id="pains"></div></div>
+  </div>
+  <div class="card"><h2>O que isso quer dizer</h2><div id="ins"></div></div>
+</section>
+
+<section class="view" id="v-metas">
+  <button class="pri" id="g-new" style="margin-bottom:12px">Nova meta</button>
+  <div class="card" id="goals"></div>
+</section>
+
+<section class="view" id="v-historico">
+  <input id="h-q" type="search" placeholder="Buscar movimento, WOD ou nota" aria-label="Buscar">
+  <div id="hist"></div>
+</section>
+</main>
+
+<nav>
+  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Início</a>
+  <a href="#evolucao" data-v="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Evolução</a>
+  <a href="#registrar" data-v="registrar" class="fab" aria-label="Registrar treino"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></a>
+  <a href="#metas" data-v="metas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>Metas</a>
+  <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Histórico</a>
+</nav>
+
+<datalist id="movlist"></datalist><datalist id="wodlist"></datalist>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-c"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
